@@ -20,8 +20,15 @@ import {
   lazyRouteComponent,
   Link,
   Outlet,
+  useMatches,
 } from '@tanstack/react-router'
 import nomadMark from './assets/nomad-mark.svg'
+
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    fullWidth?: boolean
+  }
+}
 
 function AppearanceSelect() {
   const { mode, setMode } = useColorScheme()
@@ -47,6 +54,10 @@ function AppearanceSelect() {
 }
 
 function AppLayout() {
+  const fullWidth = useMatches({
+    select: (matches) => matches.some((match) => match.staticData.fullWidth),
+  })
+
   return (
     <>
       <AppBar
@@ -148,7 +159,7 @@ function AppLayout() {
       <Box
         component="main"
         sx={{
-          maxWidth: 1248,
+          maxWidth: fullWidth ? 'none' : 1248,
           mx: 'auto',
           px: { xs: 2, sm: 4 },
           py: { xs: 3, sm: 4 },
@@ -206,11 +217,13 @@ const repositoryAnalysisRoute = createRoute({
 const globalRunsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/global-runs',
+  staticData: { fullWidth: true },
   component: lazyRouteComponent(() => import('./AnalysisPages'), 'GlobalRunsPage'),
 })
 const globalRunRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/global-runs/$runId',
+  staticData: { fullWidth: true },
   component: lazyRouteComponent(() => import('./AnalysisPages'), 'GlobalRunPage'),
 })
 
